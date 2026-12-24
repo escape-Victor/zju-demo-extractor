@@ -909,7 +909,7 @@ def build_pages_dir(
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
             copied_thumbs += 1
-    html_text = render_site_html(manifest, clips, online_base_url=online_base_url)
+    html_text = render_site_html(manifest, clips, online_base_url=online_base_url, prefer_online_source=True)
     (docs / "index.html").write_text(html_text, encoding="utf-8")
     (docs / ".nojekyll").write_text("", encoding="utf-8")
     logger.info("已生成 GitHub Pages 轻量目录: %s（index.html %.1f KB，%d 张缩略图，在线视频前缀 %s）",
