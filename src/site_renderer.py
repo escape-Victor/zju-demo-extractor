@@ -260,8 +260,8 @@ code {{ font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); }}
 
 /* ---------- Content ---------- */
 main {{ padding: 32px 0 56px; }}
-.lesson-block {{ margin: 0 0 40px; scroll-margin-top: 84px; }}
-.lesson-head {{ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; padding-bottom: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }}
+  .lesson-block {{ margin: 0 0 44px; scroll-margin-top: 132px; }}
+  .lesson-head {{ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; padding-top: 18px; padding-bottom: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }}
 .lesson-title {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }}
 .lesson-no {{ font-size: 12px; font-weight: 600; color: var(--ink-3); letter-spacing: 0.02em; }}
 .lesson-head h2 {{ margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.4; color: var(--ink); }}
@@ -337,6 +337,7 @@ footer .num {{ color: var(--ink-2); }}
   .grid {{ grid-template-columns: 1fr; gap: 16px; }}
   .card-body {{ padding: 16px; gap: 12px; }}
   .lesson-head {{ gap: 8px; }}
+  .lesson-block {{ scroll-margin-top: 196px; }}
   .lesson-head h2 {{ font-size: 16px; }}
   .meta > div {{ grid-template-columns: 88px minmax(0, 1fr); }}
 }}
@@ -421,6 +422,16 @@ footer .num {{ color: var(--ink-2); }}
     }}
   }}
 
+  // 同一页面只允许一个视频播放：打开新视频时自动暂停其他正在播放的视频。
+  var allVideos = Array.prototype.slice.call(document.querySelectorAll('video'));
+  allVideos.forEach(function (video) {{
+    video.addEventListener('play', function () {{
+      allVideos.forEach(function (other) {{
+        if (other !== video && !other.paused) {{ other.pause(); }}
+      }});
+    }});
+  }});
+
   function apply() {{
     var shown = 0;
     cards.forEach(function (card) {{
@@ -458,6 +469,10 @@ footer .num {{ color: var(--ink-2); }}
   lessonSelect.addEventListener('change', function () {{
     state.lesson = lessonSelect.value;
     apply();
+    if (state.lesson) {{
+      var target = blocks.find(function (b) {{ return b.style.display !== 'none'; }});
+      if (target) {{ target.scrollIntoView({{ block: 'start' }}); }}
+    }}
   }});
   document.addEventListener('keydown', function (e) {{
     if (e.key === '/' && document.activeElement !== search) {{

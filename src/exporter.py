@@ -86,6 +86,23 @@ TOPIC_OVERRIDES: dict[tuple[str, int], dict[str, str]] = {
         "summary": "对比不同架构获取栈指针的方式，介绍 Linux 为跨架构代码提供的 user stack pointer 辅助向量。",
     },
 }
+
+# 人工清洗后的主题标题、主题概括与字幕节选（按 "<sub_id>_<index>" 索引）。
+# 原始 AI 字幕摘要保留在 manifest / cache 中，本文件只覆盖站点展示文本。
+_TOPIC_TEXT_FILE = Path(__file__).with_name("topic_overrides.json")
+try:
+    _cleaned_topics = json.loads(_TOPIC_TEXT_FILE.read_text(encoding="utf-8"))
+except Exception:  # noqa: BLE001
+    _cleaned_topics = {}
+for _clip_id, _override in _cleaned_topics.items():
+    if not isinstance(_override, dict) or "_" not in str(_clip_id):
+        continue
+    _sub_id, _idx_txt = str(_clip_id).rsplit("_", 1)
+    try:
+        _idx = int(_idx_txt)
+    except ValueError:
+        continue
+    TOPIC_OVERRIDES[(_sub_id, _idx)] = _override
 _LEAD_FILLER_RE = re.compile(
     r"^(?:嗯+|啊+|呃+|哦+|好(?:的|吧|好好)?|然后呢?|所以呢?|那(?:个)?|就是|对对对?|行|OK|ok|喂+|这个)[，,、。.\s~～]*"
 )
@@ -384,6 +401,8 @@ def collect_site_clips(manifest: dict, output_dir: Path, cache_dir: Optional[Pat
                     topic["topic_title"] = override["title"]
                 if override.get("summary"):
                     topic["topic_summary"] = override["summary"]
+                if "excerpt" in override:
+                    topic["subtitle_excerpt"] = str(override.get("excerpt") or "")
             start_sec = float(it.get("start_sec") or 0.0)
             end_sec = float(it.get("end_sec") or 0.0)
             dur_sec = float(it.get("duration_sec") or max(0.0, end_sec - start_sec))
