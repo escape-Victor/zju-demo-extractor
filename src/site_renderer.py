@@ -58,7 +58,7 @@ _ICON_DL = (
 )
 
 
-def render_html(manifest: dict, clips: list[dict], online_base_url: str = "") -> str:
+def render_html(manifest: dict, clips: list[dict], online_base_url: str = "", prefer_online_source: bool = False) -> str:
     course_name = str(manifest.get("course_name") or "课程")
     course_id = str(manifest.get("course_id") or "")
     generated = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M")
@@ -121,9 +121,14 @@ def render_html(manifest: dict, clips: list[dict], online_base_url: str = "") ->
             suspect = not c["recommended"]
             kind_cls = "source-suspect" if suspect else "source-rec"
             online_src = ""
+            source_src = c["video_arc"]
             if online_base:
                 online_url = online_base + online_asset_name(c["sub_id"], int(c["index"]))
-                online_src = f' data-online-src="{_esc(online_url)}"'
+                if prefer_online_source:
+                    # GitHub Pages 专用页面：直接把在线视频写入 <source src>，不先请求不存在的本地 videos/ 路径
+                    source_src = online_url
+                else:
+                    online_src = f' data-online-src="{_esc(online_url)}"'
             kw_chips = "".join(f'<span class="kw">{_esc(k)}<em>{_esc(v)}</em></span>' for k, v in c["keywords"])
             if not kw_chips:
                 kw_chips = '<span class="kw kw-muted">字幕未命中关键词</span>'
@@ -140,8 +145,8 @@ def render_html(manifest: dict, clips: list[dict], online_base_url: str = "") ->
                 f'    <article class="card" data-lesson="{_esc(sub_id)}" data-recommended="{"0" if suspect else "1"}" data-source="{_esc(c["source"])}" data-search="{_esc(c["search_text"])}">\n'
                 f'      <div class="video-wrap">\n'
                 f'        <video controls preload="none" playsinline{poster_attr}{online_src}>\n'
-                f'          <source src="{_esc(c["video_arc"])}" type="video/mp4">\n'
-                f'          当前浏览器不支持 HTML5 视频，请直接打开 <a href="{_esc(c["video_arc"])}">MP4 文件</a>\n'
+                f'          <source src="{_esc(source_src)}" type="video/mp4">\n'
+                f'          当前浏览器不支持 HTML5 视频，请直接打开 <a href="{_esc(source_src)}">MP4 文件</a>\n'
                 f'        </video>\n'
                 f'        <span class="badge source-badge {kind_cls}">{dot_html}{_esc(c["kind_label"])}</span>\n'
                 f'        <span class="badge time-badge num">{_esc(c["duration_fmt"])}</span>\n'
