@@ -1,0 +1,4 @@
+requests>=2.31,<3
+certifi>=2024.2.2
+Pillow>=10.0
+numpy>=1.26

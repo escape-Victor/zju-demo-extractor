@@ -1,0 +1,93 @@
+{
+  "base_url": "https://classroom.zju.edu.cn",
+  "yjapi_base_url": "https://yjapi.cmc.zju.edu.cn",
+  "tenant_id": 112,
+  "course_id": "86797",
+  "course_name": "计算机系统Ⅱ",
+  "auth": {
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "Referer": "https://classroom.zju.edu.cn/",
+      "Origin": "https://classroom.zju.edu.cn"
+    },
+    "cookie": "",
+    "cookies": [],
+    "user_id": ""
+  },
+  "login": {
+    "login_url": "https://tgmedia.cmc.zju.edu.cn",
+    "username": "",
+    "password": ""
+  },
+  "endpoints": {
+    "course_catalogue": "/courseapi/v2/course/catalogue",
+    "sub_info": "/courseapi/v3/portal-home-setting/get-sub-info",
+    "ppt_search": "/pptnote/v1/schedule/search-ppt",
+    "transcript": "/courseapi/v3/web-socket/search-trans-result",
+    "danmu_search": "/courseapi/v2/danmu/search"
+  },
+  "http": {
+    "timeout_sec": 30,
+    "image_workers": 6,
+    "max_retries": 2,
+    "subtitles_per_page": 5000,
+    "danmu_window_sec": 30
+  },
+  "detector": {
+    "dark_ratio_threshold": 0.45,
+    "dark_pixel_threshold": 60,
+    "analysis_width": 480,
+    "edge_gradient_threshold": 20.0,
+    "min_edge_density": 0.02,
+    "center_crop": [0.08, 0.08, 0.92, 0.92],
+    "min_center_dark_ratio": 0.45,
+    "min_dark_neutral_ratio": 0.0,
+    "bright_pixel_threshold": 160,
+    "max_bright_ratio": 0.33,
+    "max_blue_banner_ratio": 0.04,
+    "merge_gap_sec": 90,
+    "min_cluster_duration_sec": 20,
+    "min_visual_run_sec": 6,
+    "max_visual_shot_span_sec": 1200,
+    "buffer_start_sec": 15,
+    "buffer_end_sec": 30,
+    "last_shot_max_sec": 60,
+    "suspect": {
+      "enabled": true,
+      "window_sec": 60,
+      "min_hits": 3,
+      "min_hit_items": 3,
+      "min_distinct_keywords": 2,
+      "auto_slice": false,
+      "max_shot_span_sec": 300
+    },
+    "demo_keywords": [
+      "终端", "命令", "代码", "演示", "跑一下", "运行", "编译", "报错",
+      "debug", "打印", "函数", "文件", "gcc", "python", "bash", "gdb", "ssh",
+      "vim", "shell", "git", "源码", "源代码", "编辑器", "terminal", "function"
+    ]
+  },
+  "slicer": {
+    "ffmpeg": "ffmpeg",
+    "ffprobe": "ffprobe",
+    "ca_file": "auto",
+    "rw_timeout_sec": 45,
+    "workers": 2,
+    "min_valid_size_bytes": 102400,
+    "timeout_sec": 1800,
+    "probe_timeout_sec": 30
+  },
+  "output": {
+    "dir": "output",
+    "course_dir_template": "output/{course_name}",
+    "clips_dir_template": "clips/{sub_id}",
+    "thumbs_dir_template": "thumbs/{sub_id}",
+    "index_filename": "demo_index.md",
+    "manifest_filename": "manifest.json"
+  },
+  "cache": {
+    "dir": "cache",
+    "thumbnails": true,
+    "subtitles": true
+  }
+}

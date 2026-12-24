@@ -1,0 +1,23 @@
+# 本地会话 / 凭据（绝不提交）
+session.har
+session*.har
+*.har
+config.json
+
+# 缓存与切片产物
+cache/
+output/
+.tools/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# 临时文件
+*.part
+*.tmp
