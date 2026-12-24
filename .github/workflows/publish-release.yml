@@ -1,0 +1,57 @@
+name: Publish release videos
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to populate"
+        required: true
+        default: "semester-2026-fall"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Download zip parts, extract clips and prepare asset names
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ github.event.inputs.tag || 'semester-2026-fall' }}"
+          mkdir -p work/parts
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern 'zju-cs2-demo-collection-2026-fall.zip.*' --dir work/parts
+          ls -lh work/parts
+          cat work/parts/zju-cs2-demo-collection-2026-fall.zip.001 \
+              work/parts/zju-cs2-demo-collection-2026-fall.zip.002 \
+              work/parts/zju-cs2-demo-collection-2026-fall.zip.003 > work/full.zip
+          rm -rf work/parts
+          sha256sum work/full.zip
+          unzip -q work/full.zip -d work/extracted
+          rm -f work/full.zip
+          mkdir -p work/staging
+          count=0
+          for f in work/extracted/*/videos/*/*.mp4; do
+            sub="$(basename "$(dirname "$f")")"
+            idx="$(basename "$f" .mp4)"
+            ln "$f" "work/staging/v_${sub}_${idx}.mp4"
+            count=$((count + 1))
+          done
+          echo "staged videos: $count"
+          test "$count" -eq 92
+          du -sh work/staging
+          ls work/staging | head -5
+
+      - name: Upload video assets to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ github.event.inputs.tag || 'semester-2026-fall' }}"
+          gh release upload "$TAG" work/staging/*.mp4 --repo "$GITHUB_REPOSITORY" --clobber
+          echo "--- release assets count ---"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length'
