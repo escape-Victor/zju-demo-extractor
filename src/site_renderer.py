@@ -122,7 +122,8 @@ def render_html(manifest: dict, clips: list[dict], online_base_url: str = "") ->
             kind_cls = "source-suspect" if suspect else "source-rec"
             online_src = ""
             if online_base:
-                online_src = f' data-online-src="{_esc(online_base + online_asset_name(c["sub_id"], int(c["index"])))}"'
+                online_url = online_base + online_asset_name(c["sub_id"], int(c["index"]))
+                online_src = f' data-online-src="{_esc(online_url)}"'
             kw_chips = "".join(f'<span class="kw">{_esc(k)}<em>{_esc(v)}</em></span>' for k, v in c["keywords"])
             if not kw_chips:
                 kw_chips = '<span class="kw kw-muted">字幕未命中关键词</span>'
@@ -138,8 +139,8 @@ def render_html(manifest: dict, clips: list[dict], online_base_url: str = "") ->
             blocks_html.append(
                 f'    <article class="card" data-lesson="{_esc(sub_id)}" data-recommended="{"0" if suspect else "1"}" data-source="{_esc(c["source"])}" data-search="{_esc(c["search_text"])}">\n'
                 f'      <div class="video-wrap">\n'
-                f'        <video controls preload="none" playsinline{poster_attr}>\n'
-                f'          <source src="{_esc(c["video_arc"])}" type="video/mp4"{online_src}>\n'
+                f'        <video controls preload="none" playsinline{poster_attr}{online_src}>\n'
+                f'          <source src="{_esc(c["video_arc"])}" type="video/mp4">\n'
                 f'          当前浏览器不支持 HTML5 视频，请直接打开 <a href="{_esc(c["video_arc"])}">MP4 文件</a>\n'
                 f'        </video>\n'
                 f'        <span class="badge source-badge {kind_cls}">{dot_html}{_esc(c["kind_label"])}</span>\n'
@@ -400,13 +401,18 @@ footer .num {{ color: var(--ink-2); }}
   var empty = document.getElementById('empty');
   var total = cards.length;
 
-  // GitHub Pages 在线观看：视频源切换到 Release 资源；本地解压 zip 仍使用相对路径 videos/。
+  // GitHub Pages 在线观看：直接设置 video.src 并 load()，触发媒体资源重新选择；
+  // 仅修改 <source> 的 src 属性不会让已选定的媒体资源切换（会导致仍去请求不存在的本地 videos/ 路径）。
+  // 本地解压 zip 打开时继续使用相对路径 videos/。
   var isOnline = /\\.github\\.io$/i.test(location.hostname) && /^https?:$/.test(location.protocol);
   if (isOnline) {{
-    var sources = document.querySelectorAll('video source[data-online-src]');
-    for (var i = 0; i < sources.length; i++) {{
-      var online = sources[i].getAttribute('data-online-src');
-      if (online) {{ sources[i].src = online; }}
+    var onlineVideos = document.querySelectorAll('video[data-online-src]');
+    for (var i = 0; i < onlineVideos.length; i++) {{
+      var online = onlineVideos[i].getAttribute('data-online-src');
+      if (online) {{
+        onlineVideos[i].setAttribute('src', online);
+        onlineVideos[i].load();
+      }}
     }}
   }}
 
