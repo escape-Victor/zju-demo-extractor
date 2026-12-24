@@ -17,9 +17,9 @@
 
 完整离线合集 zip 约 **5.67 GiB（6.08 GB）**，超过 GitHub 单个 Release 资源 2 GiB 的上限，因此按 3 卷拆分放在 Release 附件中（每卷约 1.89 GiB）：
 
-- `zju-cs2-demo-collection-2026-fall.zip.001`
-- `zju-cs2-demo-collection-2026-fall.zip.002`
-- `zju-cs2-demo-collection-2026-fall.zip.003`
+- `zju-cs2-demo-collection-2026-fall.zip.001`（2,028,318,505 字节）
+- `zju-cs2-demo-collection-2026-fall.zip.002`（2,028,318,505 字节）
+- `zju-cs2-demo-collection-2026-fall.zip.003`（2,028,318,503 字节）
 
 合并还原（三卷下载到同一目录后执行）：
 
@@ -29,6 +29,8 @@ cmd /c copy /b zju-cs2-demo-collection-2026-fall.zip.001+zju-cs2-demo-collection
 # macOS / Linux
 cat zju-cs2-demo-collection-2026-fall.zip.00{1,2,3} > zju-cs2-demo-collection-2026-fall.zip
 ```
+
+合并后的完整 zip 大小 6,084,955,513 字节，SHA256：`1a788fdd223240d6998f4c926de006560ae159c6d7a306e56246b1c601272e46`（`sha256sum` / `Get-FileHash -Algorithm SHA256` 可校验）。
 
 解压后打开 `计算机系统Ⅱ_Demo合集/index.html` 即可离线观看全部 92 个片段（页面内嵌 CSS/JS，无外部依赖）。Release 中同时提供 92 个单片段 MP4（`v_<sub_id>_<片段号>.mp4`），在线页面在 `*.github.io` 域名下会自动把视频源切换到这些 Release 资源，本地解压 zip 时则使用包内相对路径 `videos/`。GitHub Pages 仅托管 `index.html` 与 92 张缩略图（约 10 MB），页面自动检测 `github.io` 域名并使用在线视频地址。
 
