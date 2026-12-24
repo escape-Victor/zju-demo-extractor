@@ -23,14 +23,17 @@ jobs:
           set -euo pipefail
           TAG="${{ github.event.inputs.tag || 'semester-2026-fall' }}"
           mkdir -p work/parts
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
-            --pattern 'zju-cs2-demo-collection-2026-fall.zip.*' --dir work/parts
-          ls -lh work/parts
-          cat work/parts/zju-cs2-demo-collection-2026-fall.zip.001 \
-              work/parts/zju-cs2-demo-collection-2026-fall.zip.002 \
-              work/parts/zju-cs2-demo-collection-2026-fall.zip.003 > work/full.zip
-          rm -rf work/parts
+          # 逐卷下载并追加，立即删除分卷，控制 runner 磁盘峰值（约 11.4 GB）
+          for i in 001 002 003; do
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --pattern "zju-cs2-demo-collection-2026-fall.zip.$i" --dir work/parts
+            ls -lh "work/parts/zju-cs2-demo-collection-2026-fall.zip.$i"
+            cat "work/parts/zju-cs2-demo-collection-2026-fall.zip.$i" >> work/full.zip
+            rm -f "work/parts/zju-cs2-demo-collection-2026-fall.zip.$i"
+          done
+          rmdir work/parts
           sha256sum work/full.zip
+          test "$(sha256sum work/full.zip | awk '{print $1}')" = "1a788fdd223240d6998f4c926de006560ae159c6d7a306e56246b1c601272e46"
           unzip -q work/full.zip -d work/extracted
           rm -f work/full.zip
           mkdir -p work/staging
