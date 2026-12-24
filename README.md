@@ -276,6 +276,7 @@ output/
 > 不传 `--site-dir` / `--zip` 时，两者默认生成在 manifest 所在目录（`output/计算机系统Ⅱ/`）下。
 
 - **zip 内只有 `index.html`、`videos/`、`thumbs/`，不含任何 Python/JS 源码文件或凭据**。
+- 前端页面参考 [chris-skills · de-ai-ui](https://github.com/tinydesign-wq/chris-skills)（作者：吴哲轩Chris）的四步规范重构：所有外边距/模块/卡片间距统一到 8px 栅格；去掉蓝紫渐变与发光描边，改为中性灰画布（`#F5F5F7`）+ 白色卡片 + 单一主色（`#1F5BD8`，仅用于激活态与核心数字）；卡片圆角 14px、控件 10px、标签 6px；0 个装饰 Emoji，仅保留 1.5px 等线宽内联 SVG 图标（搜索、外链、下载、合集标识）；所有数字/时间使用 `tabular-nums`；页面文案精简为客观业务描述。
 - 网页顶部可按「推荐 Demo / 白底兜底 / 全部」筛选，支持按主题、关键词、日期、主讲搜索，以及按课次下拉筛选。
 - 每张片段卡片包含：
   - 可直接播放的 MP4（`preload="none"`，点击播放即从本地读取）
